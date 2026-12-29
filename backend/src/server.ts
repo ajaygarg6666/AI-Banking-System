@@ -25,6 +25,11 @@ app.use(helmet());
 app.use(express.json());
 app.use(passport.initialize()); // ✅ AFTER importing strategies
 
+// ❤️ Healthcheck
+app.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
 // 🚀 API routes
 app.use('/api', routes);
 
