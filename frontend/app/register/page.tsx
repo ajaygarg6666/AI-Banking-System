@@ -14,7 +14,7 @@ import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
 import axios from "axios"
 import { API_ENDPOINTS } from "@/lib/api-endpoints"
-import { config } from "@/lib/config"
+import { config, isBackendAvailable } from "@/lib/config"
 
 function RegisterPageInner() {
   const [formData, setFormData] = useState({
@@ -73,6 +73,23 @@ function RegisterPageInner() {
         description: "Please agree to the terms and conditions",
         variant: "destructive",
       })
+    }
+
+    if (!isBackendAvailable()) {
+      const demoUser = {
+        id: "demo-user-1",
+        name: formData.name || "Demo User",
+        email: formData.email || "user@ledgerx.com",
+        role: "EMPLOYEE",
+      };
+      localStorage.setItem("token", "demo-token-employee");
+      localStorage.setItem("user", JSON.stringify(demoUser));
+      toast({
+        title: "Demo Account Created",
+        description: "Signed in with demo session (no backend connected).",
+      });
+      router.push("/dashboard");
+      return;
     }
 
     setIsLoading(true)
@@ -183,12 +200,25 @@ function RegisterPageInner() {
           </div>
 
           <div className="grid grid-cols-1 gap-4">
-            <Link href={config.auth.google}>
-              <Button variant="outline" className="w-full">
-                <Mail className="mr-2 h-4 w-4" />
-                Google
-              </Button>
-            </Link>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => {
+                if (!isBackendAvailable()) {
+                  toast({
+                    title: "Backend Not Connected",
+                    description: "Google OAuth requires a live backend (NEXT_PUBLIC_API_URL). Create a demo account above or use Demo Mode on Sign In.",
+                    variant: "destructive",
+                  });
+                  return;
+                }
+                window.location.href = config.auth.google;
+              }}
+            >
+              <Mail className="mr-2 h-4 w-4" />
+              Google
+            </Button>
           </div>
 
           <div className="text-center text-sm">

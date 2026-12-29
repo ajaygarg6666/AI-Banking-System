@@ -13,7 +13,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import { API_ENDPOINTS } from "@/lib/api-endpoints"
-import { config } from "@/lib/config"
+import { config, isBackendAvailable } from "@/lib/config"
 import axios from "axios"
 
 export default function LoginPage() {
@@ -34,8 +34,31 @@ export default function LoginPage() {
     }
   }, [toast])
 
+  const enterDemoMode = (demoEmail: string, role: "EMPLOYEE" | "ADMIN") => {
+    const demoUser = {
+      id: role === "ADMIN" ? "demo-admin-1" : "demo-user-1",
+      email: demoEmail,
+      name: role === "ADMIN" ? "Demo Admin" : "Demo User",
+      role,
+    }
+    localStorage.setItem("token", `demo-token-${role.toLowerCase()}`)
+    localStorage.setItem("user", JSON.stringify(demoUser))
+    toast({
+      title: role === "ADMIN" ? "Demo Admin Mode" : "Demo User Mode",
+      description: "Signed in with demo session (no backend required).",
+    })
+    router.push(role === "ADMIN" ? "/admin/dashboard" : "/dashboard")
+  }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (!isBackendAvailable()) {
+      const isAdmin = email.toLowerCase().includes("admin")
+      enterDemoMode(email || "user@ledgerx.com", isAdmin ? "ADMIN" : "EMPLOYEE")
+      return
+    }
+
     setIsLoading(true)
 
     try {
@@ -75,6 +98,14 @@ export default function LoginPage() {
   }
 
   const handleOAuthLogin = () => {
+    if (!isBackendAvailable()) {
+      toast({
+        title: "Backend Not Connected",
+        description: "Google OAuth requires a live backend (NEXT_PUBLIC_API_URL). Use Demo Mode below to explore the app.",
+        variant: "destructive",
+      })
+      return
+    }
     window.location.href = config.auth.google
   }
 
@@ -145,10 +176,26 @@ export default function LoginPage() {
             </Link>
           </div>
 
-          <div className="text-center text-xs text-muted-foreground">
-            <p>Demo credentials:</p>
-            <p>User: user@ledgerx.com</p>
-            <p>Admin: admin@ledgerx.com</p>
+          <div className="text-center text-xs text-muted-foreground space-y-2">
+            <p>Quick Demo Access:</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => enterDemoMode("user@ledgerx.com", "EMPLOYEE")}
+              >
+                Demo User
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => enterDemoMode("admin@ledgerx.com", "ADMIN")}
+              >
+                Demo Admin
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
