@@ -23,17 +23,34 @@ function signToken(user: any) {
 // 🟢 GOOGLE AUTH ROUTES
 // ==============================
 
+const isGoogleOAuthConfigured = Boolean(
+  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+);
+
 // Step 1: Redirect user to Google OAuth
-router.get("/google", passport.authenticate("google", { scope: ["profile", "email"] }));
+router.get("/google", (req: Request, res: Response, next) => {
+  if (!isGoogleOAuthConfigured) {
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+    return res.redirect(`${frontendUrl}/login?error=oauth_not_configured`);
+  }
+  return passport.authenticate("google", { scope: ["profile", "email"] })(req, res, next);
+});
 
 // Step 2: Google redirects to callback
 router.get(
   "/google/callback",
-  passport.authenticate("google", { session: false, failureRedirect: "/login" }),
+  (req: Request, res: Response, next) => {
+    if (!isGoogleOAuthConfigured) {
+      const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+      return res.redirect(`${frontendUrl}/login?error=oauth_not_configured`);
+    }
+    return passport.authenticate("google", { session: false, failureRedirect: "/login" })(req, res, next);
+  },
   (req: Request, res: Response) => {
     const user = req.user as any;
     const token = signToken(user);
-    res.redirect(`${process.env.FRONTEND_URL}/oauth?token=${token}`);
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+    res.redirect(`${frontendUrl}/oauth?token=${token}`);
   }
 );
 

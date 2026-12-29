@@ -34,10 +34,10 @@ jobs:
         cd backend
         pnpm run build
 
-    - name: Run Backend Smoke Tests
+    - name: Run Backend Tests
       run: |
         cd backend
-        npx vitest run tests/demo.test.ts
+        pnpm test
 
     - name: Install Dependencies (Frontend)
       run: |
@@ -48,3 +48,8 @@ jobs:
       run: |
         cd frontend
         pnpm run build
+
+    - name: Run Frontend Tests
+      run: |
+        cd frontend
+        pnpm test

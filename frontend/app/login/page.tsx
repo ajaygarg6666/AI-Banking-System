@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -22,6 +22,17 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("error") === "oauth_not_configured") {
+      toast({
+        title: "Google OAuth Not Configured",
+        description: "Please sign in with email and password, or configure Google OAuth credentials on the backend.",
+        variant: "destructive",
+      })
+    }
+  }, [toast])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -63,13 +74,8 @@ export default function LoginPage() {
     }
   }
 
-  const handleOAuthLogin = (provider: string) => {
-    // Redirect to backend OAuth endpoint
-    if (provider === "Google") {
-      window.location.href = config.auth.google
-    } else if (provider === "GitHub") {
-      window.location.href = config.auth.github
-    }
+  const handleOAuthLogin = () => {
+    window.location.href = config.auth.google
   }
 
   return (
@@ -126,7 +132,7 @@ export default function LoginPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4">
-            <Button variant="outline" onClick={() => handleOAuthLogin("Google") }>
+            <Button variant="outline" onClick={handleOAuthLogin}>
               <Mail className="mr-2 h-4 w-4" />
               Google
             </Button>

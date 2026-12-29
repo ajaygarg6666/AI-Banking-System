@@ -44,9 +44,11 @@ app.use((err: any, req: express.Request, res: express.Response, _next: express.N
   res.status(500).json({ error: 'Internal Server Error' });
 });
 
-// 🎯 Start server
+// 🎯 Start server (skip listen during test runs)
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
   });
+}
 
 export { app };

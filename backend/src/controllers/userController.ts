@@ -7,7 +7,11 @@ import { JWT_SECRET as JWT } from "../config/env";
 
 export const registerUser = async (req: Request, res: Response) => {
   try {
-    const { email, password, name, role } = req.body;
+    const { email, password, name } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email and password are required" });
+    }
 
     // Check if user already exists
     const existing = await prisma.user.findUnique({ where: { email } });
@@ -16,12 +20,12 @@ export const registerUser = async (req: Request, res: Response) => {
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create the user
+    // Create the user (always default public registration to EMPLOYEE)
     const user = await prisma.user.create({
       data: {
         email,
         name,
-        role: role ?? Role.EMPLOYEE,
+        role: Role.EMPLOYEE,
         password: hashedPassword,
       },
     });
@@ -54,6 +58,10 @@ export const loginUser = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
 
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email and password are required" });
+    }
+
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user || !user.password) return res.status(401).json({ error: "Invalid credentials" });
 
@@ -65,7 +73,7 @@ export const loginUser = async (req: Request, res: Response) => {
     res.json({ token, user: { id: user.id, email: user.email, role: user.role } });
   } catch (err) {
     console.error("❌ Login error:", err);
-    res.status(500).json({ error: "Login failedddds" });
+    res.status(500).json({ error: "Login failed" });
   }
 };
 
