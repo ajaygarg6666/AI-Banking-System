@@ -1,4 +1,4 @@
-name: Deploy to AWS
+name: CI Build & Test
 
 on:
   push:
@@ -6,16 +6,21 @@ on:
       - main
 
 jobs:
-  deploy:
-    name: Deploy to AWS EC2
+  build-and-test:
+    name: Build & Test
     runs-on: ubuntu-latest
 
     steps:
     - name: Checkout Code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
+
+    - name: Set up pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 9
 
     - name: Set up Node.js
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@v4
       with:
         node-version: 20
 
