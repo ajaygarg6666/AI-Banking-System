@@ -15,9 +15,12 @@
   <img src="https://img.shields.io/badge/Redis-BullMQ-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis & BullMQ" />
   <img src="https://img.shields.io/badge/Google_Gemini-AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini" />
   <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+  <a href="https://ai-bankingsystem-jwfapmq6d-ajays-projects-14675b47.vercel.app/">
+    <img src="https://img.shields.io/badge/Vercel-Live_Demo-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel Live Demo" />
+  </a>
 </p>
 
-[Live Demo (Vercel)](#) • [Architecture](#-system-architecture) • [Tech Stack](#-tech-stack) • [Quick Start](#-quick-start)
+[Live Demo (Vercel)](https://ai-bankingsystem-jwfapmq6d-ajays-projects-14675b47.vercel.app/) • [Architecture](#-system-architecture) • [Tech Stack](#-tech-stack) • [Quick Start](#-quick-start)
 
 </div>
 
